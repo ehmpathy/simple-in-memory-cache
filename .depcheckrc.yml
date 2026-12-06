@@ -28,3 +28,16 @@ ignores:
   - test-fns
   - type-fns
   - dpdm
+  - "@/*"
+  - "@/.*"
+  - rhachet*
+  - declastruct-aws
+  - declastruct-unix-network
+  - yaml
+ignorePatterns:
+  - .agent/.actors
+  - .agent/.cache
+  - .temp
+  - .claude
+  - .agent/repo=*
+  - "!.agent/repo=.this"
