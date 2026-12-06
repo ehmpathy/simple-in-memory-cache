@@ -34,12 +34,17 @@ jobs:
           echo "PACKAGE_DEPS_HASH=$PACKAGE_DEPS_HASH"
           echo "package-deps-hash=$PACKAGE_DEPS_HASH" >> "$GITHUB_OUTPUT"
 
+      # .why = a pull_request run reads caches only from its merge ref and the base branch, never from
+      #        the head branch; yet a cache key is reserved repo-wide. so when the branch's push run saves
+      #        a key first, the pr run can neither restore it nor save it, and every confirm below misses.
+      #        a pr-scoped suffix gives the pr run a key of its own; push runs keep the plain key, so a
+      #        branch still restores the base branch's cache
       - name: node-modules cache check
         uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         id: cache
         with:
           path: ./node_modules
-          key: ${{ runner.os }}-node-${{ steps.deps-hash.outputs.node-version }}-pnpm-${{ steps.deps-hash.outputs.package-deps-hash }}
+          key: ${{ runner.os }}-node-${{ steps.deps-hash.outputs.node-version }}-pnpm-${{ steps.deps-hash.outputs.package-deps-hash }}${{ github.event_name == 'pull_request' && format('-pr{0}', github.event.pull_request.number) || '' }}
           lookup-only: true
 
       - name: node-modules cache miss setup node
@@ -124,6 +129,6 @@ jobs:
         run: |
           echo "💥 MalfunctionError: the node_modules cache key never appeared"
           echo "   ├─ key: $CACHE_KEY"
-          echo "   ├─ why: the save did not land after 90s; most often a parallel install won the reserve and had not committed, else the cache refused it (quota, eviction)"
+          echo "   ├─ why: the save did not land after 90s; most often a parallel install won the reserve and had not committed, else the cache refused it (quota, eviction), else the key lives in a scope this run cannot read"
           echo "   └─ fix: rerun the failed jobs; if this halts again on the rerun, read the save step's own warn for the cache's refusal"
           exit 1
