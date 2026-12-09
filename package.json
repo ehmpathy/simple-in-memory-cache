@@ -3,7 +3,7 @@
   "author": "ehmpathy",
   "description": "A simple in-memory cache, for nodejs and the browser, with time based expiration policies.",
   "private": false,
-  "version": "0.5.1",
+  "version": "0.6.0",
   "repository": "ehmpathy/simple-in-memory-cache",
   "homepage": "https://github.com/ehmpathy/simple-in-memory-cache",
   "keywords": [
