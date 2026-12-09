@@ -1,0 +1,19 @@
+{
+  "key": "35dd15c735da48b5",
+  "kind": "create",
+  "repo": {
+    "owner": "ehmpathy",
+    "name": "rhachet-roles-ehmpathy"
+  },
+  "exid": null,
+  "title": "fix(git.release): _gh_with_retry merges stderr into json, so a gh hint reads as all checks passed and --retry reruns naught",
+  "description": "# 🌙 dream: git.release --watch reports green before the new head's checks exist\n\n- kind: reseed\n- owner: rhachet-roles-ehmpathy (mechanic `git.release`)\n- caught 2026_12_06\n\n## .the cue that fired\n\non simple-in-memory-cache pr #26, seconds after a push of `7db7f43`, `rhx git.release --watch` printed `👌 all checks passed` · `🫧 no runs inflight` · `✨ done! 0s in action, 0s watched`, with an empty title after `release:`. `gh pr checks 26` at the same moment showed ten checks on that head with no verdict yet.\n\n## .the gap, precisely\n\nthe watch reads checks before github registers the runs for the new head, finds none inflight, and reads that as done. a false green: a driver that trusts it ships on a head no check has judged. `rule.require.watch-release-after-push` names exactly this call as the post-push check.\n\na second face of the same gap: once every check on pr #26 had a verdict, `github / install / pnpm` (provision workflow, run 47638387787) had failed on a cache race. `rhx git.release --retry` still printed `👌 all checks passed` and retried naught. the watch counts only some checks, so a failed check outside that set reads as green, and `--retry` cannot see it to rerun it.\n\n## .the root cause, found\n\n`git.release.operations.sh` line 31 (rhachet-roles-ehmpathy 1.45.2), in `_gh_with_retry`:\n\n```sh\noutput=$(\"$@\" 2>&1) && exit_code=0 || exit_code=$?\n```\n\nit merges stderr into the captured stdout. this gh prints a `hint: if you need to wait for this pull request ... gh event listen ...` block on stderr for `gh pr view`. so `get_pr_status` (line 206) returns the hint text glued before the json; `parse_check_counts` and `get_failed_checks` (lines 237, 252) feed that to `jq`, which fails to parse; the counts read 0 and the title reads empty. zero failed + zero inflight renders as `👌 all checks passed`, and `--retry` finds no failed check to rerun.\n\nproof: `gh pr view 26 --json title,state | jq` parses clean (the hint stays on stderr); `gh pr view 26 --json statusCheckRollup ... --jq '[... select(.conclusion == \"FAILURE\")] | length'` → `1`, the count git.release reported as 0. the run stayed at `attempt: 1` after `--retry --watch`.\n\nthe same merge likely explains the `26\\n1` pr number in `git.commit.push` (see its own dream).\n\n## .the shape of the fix\n\n- in `_gh_with_retry`, capture stdout alone; route stderr to a temp file, and read it only to classify a transient error or to fail loud. never let stderr into a return value\n- treat a status json that does not parse as a malfunction (exit 1, named), never as zero checks: an unreadable verdict is not a green one\n- pin the watch to the pr's head sha; zero check runs on that sha means \"not started\", so wait for the first run (with a bound) before any verdict\n- clamps: a gh stub that writes a hint to stderr must still yield the right counts; a garbled status json must fail loud\n\n## .why it is not done in this round\n\nthe skill lives in rhachet-roles-ehmpathy. here the checks were watched via `gh pr checks 26 --watch` instead.",
+  "status": null,
+  "via": "gh.issues",
+  "auth": "as-human",
+  "idem": null,
+  "heldSeq": 1,
+  "recordStatus": "DELIVERED",
+  "reason": null,
+  "deliveredExid": "1672"
+}
