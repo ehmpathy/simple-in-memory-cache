@@ -1,0 +1,19 @@
+{
+  "key": "086ce83cef838c6c",
+  "kind": "create",
+  "repo": {
+    "owner": "ehmpathy",
+    "name": "rhachet-roles-ehmpathy"
+  },
+  "exid": null,
+  "title": "fix(keyrack): a role's tool key must not gate a consumer's test suite",
+  "description": "# 🌙 dream: a role's tool key must not gate a consumer's test suite\n\n- kind: reseed\n- owner: ehmpathy/rhachet-roles-ehmpathy (maybe ehmpathy/rhachet)\n- caught 2026-12-01, in simple-in-memory-cache declapract upgrade\n\n## .the cue that fired\n\n`rhachet-roles-ehmpathy` 1.38.1 → 1.45.2 made a pure in-memory cache library's acceptance suite fail at setup: `ehmpathy.test.OPENROUTER_API_KEY status: absent`.\n\n## .the gap, precisely\n\n- `src/domain.roles/mechanic/keyrack.yml` declares `OPENROUTER_API_KEY` under `env.test` (1.38.1 had only commented placeholders there)\n- `rhachet init --keys` writes the consumer's `.agent/keyrack.yml` to `extends` each role manifest\n- the consumer's jest globalSetup sources the `test` keyrack in `strict` mode, and ci's `rhachet keyrack firewall --env test` validates the same set\n- so a key the role's own tools use becomes a hard requirement of every consumer's test suite, whether or not the consumer's code reads it\n\n## .the shape of the fix\n\none of:\n1. mechanic keyrack drops `env.test: OPENROUTER_API_KEY` (move it under `env.prep`, as the bhrain driver and reviewer keyracks do)\n2. rhachet separates role tool keys from the consumer's test keys: `keyrack.source` for a test suite reads only the repo's own declared keys, or role keys default to `is-optional`\n\nclamp: a consumer repo that declares no keys of its own runs its acceptance suite with an empty keyrack vault.\n\n## .why it is not done in this round\n\nthe fix lives in another repo; this route repairs only simple-in-memory-cache.",
+  "status": null,
+  "via": "gh.issues",
+  "auth": "as-human",
+  "idem": null,
+  "heldSeq": 3,
+  "recordStatus": "DELIVERED",
+  "reason": null,
+  "deliveredExid": "1729"
+}

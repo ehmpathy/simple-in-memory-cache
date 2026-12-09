@@ -1,0 +1,19 @@
+{
+  "key": "0d9f1397e3ac6f07",
+  "kind": "create",
+  "repo": {
+    "owner": "ehmpathy",
+    "name": "rhachet-roles-ehmpathy"
+  },
+  "exid": null,
+  "title": "fix(git.repo.test): route prose that cites a test log must not trip check.timestamps",
+  "description": "# 🌙 dream: route prose that cites a test log must not trip check.timestamps\n\n- kind: reseed\n- owner: rhachet-roles-ehmpathy (mechanic `git.repo.test`, `declapract.upgrade` route templates)\n- caught 2026_12_06\n\n## .the cue that fired\n\nthe first commit of the declapract upgrade on simple-in-memory-cache: the new `.husky/check.timestamps.sh` (declapract practice, zero exemptions by design, line 12) found a clock shape in route prose. a self-review cited its evidence log by path, and `git.repo.test` names each log `.log/role=mechanic/skill=git.repo.test/what=<what>/<clock>.stdout.log`. the route commits its prose, so the stamp went into the staged set.\n\n## .the gap, precisely\n\ntwo practices meet and clash: `git.repo.test` prints a clock-named log path, and the route's self-review guides ask for evidence, which a driver cites by that path. the timestamp gate then refuses the commit. no driver is told to mask the clock; each one meets the refusal at commit time, after the reviews have passed.\n\n## .the shape of the fix\n\neither:\n- `git.repo.test` also writes a clock-free alias per run (e.g. `what=<what>/latest.stdout.log`) and prints that path for citation, or\n- the route self-review guides say to cite a log as `.../what=<what>/[timestamp].stdout.log`\n\nthe first fixes it at the source for every route; the second patches one route family.\n\n## .why it is not done in this round\n\nboth fixes live in rhachet-roles-ehmpathy; this repo only consumes them. the one hit here was masked by hand (`3.3` defect P2).",
+  "status": null,
+  "via": "gh.issues",
+  "auth": "as-human",
+  "idem": null,
+  "heldSeq": 5,
+  "recordStatus": "DELIVERED",
+  "reason": null,
+  "deliveredExid": "1730"
+}

@@ -1,0 +1,19 @@
+{
+  "key": "87570bbfbd5c31b2",
+  "kind": "create",
+  "repo": {
+    "owner": "ehmpathy",
+    "name": "rhachet-roles-ehmpathy"
+  },
+  "exid": null,
+  "title": "fix(git.commit.push): as-human pr number reads with a stray line; a push to an open pr still demands the bot token",
+  "description": "# 🌙 dream: git.commit.push reads the pr number with a stray line, so its watch fails\n\n- kind: reseed\n- owner: rhachet-roles-ehmpathy (mechanic `git.commit.push`)\n- caught 2026_12_06\n- related: rhachet-roles-ehmpathy #1510, #1592 (the pr number read). this dream adds a datapoint, and a second gap: a push to an open pr still demands the bot token\n\n## .the cue that fired\n\n`rhx git.commit.push --auth as-human --mode apply` on simple-in-memory-cache created pr #26, then printed:\n\n```\n├─ pr: pr #26\n1 (created)\n├─ watch: ✋ ConstraintError: --which must be a pr number; got '26\n1'; rerun: rhx git.pull.watch set --which 26\n1 --mode apply\n```\n\n## .the gap, precisely\n\non the `as-human` (gh cli login) path, the captured pr number carries a second line (`1`). the stray line breaks the tree output and the auto-watch, and the printed rerun command carries the same defect, so a copy of it fails too.\n\na second gap on the same path: with pr #26 already open, `git.commit.set --push` pushed the commit, then exited 2 with `ehmpath keyrack token absent`. the pr findsert reached for the bot token to find a pr that exists. a push to an open pr needs no token; the exit 2 reads as a failed push when the push landed.\n\n## .the shape of the fix\n\nin the as-human pr findsert, take only the pr number: the first line of the capture, or `gh pr view --json number --jq .number` after create. add a clamp: an as-human create whose pr number must parse as one integer.\n\n## .why it is not done in this round\n\nthe skill lives in rhachet-roles-ehmpathy; this repo only consumes it. the pr opened; the watch was rerun by hand.",
+  "status": null,
+  "via": "gh.issues",
+  "auth": "as-human",
+  "idem": null,
+  "heldSeq": 6,
+  "recordStatus": "DELIVERED",
+  "reason": null,
+  "deliveredExid": "1731"
+}

@@ -1,0 +1,19 @@
+{
+  "key": "35cf33eb0770dc20",
+  "kind": "create",
+  "repo": {
+    "owner": "ehmpathy",
+    "name": "declapract-typescript-ehmpathy"
+  },
+  "exid": null,
+  "title": "fix(tests-node): acceptance files erase repo additions and demand every declared key",
+  "description": "# 🌙 dream: tests-node acceptance files erase repo additions and demand every declared key\n\n- kind: reseed\n- owner: ehmpathy/declapract-typescript-ehmpathy, practice `tests-node`\n- caught 2026-12-01, in simple-in-memory-cache declapract upgrade\n\n## .the cue that fired\n\ntwo acceptance defects in one upgrade, both from `tests-node` best-practice files:\n- the overwrite of `jest.acceptance.env.ts` dropped a repo-local `import './jest.serializer.uuid';`; three acceptance snapshots then failed every run\n- `jest.acceptance.prepare.ts` refused to start on `OPENROUTER_API_KEY`, a role tool key the library never reads\n\n## .the gap, precisely\n\n1. `jest.unit.env.ts` has `jest.unit.env.ts.declapract.ts` with `check = FileCheckType.CONTAINS` (\"an extant file is never rewritten\"). `jest.acceptance.env.ts` has no `.declapract.ts`, so the default exact-equals check rewrites the whole file and erases repo additions\n2. `jest.acceptance.prepare.ts` line 48 hard-codes `useKeyrack({ env: access, mode: 'strict' })`, pinned by `livedb-wake-prepare.declapract.integration.test.ts` line 124. `jest.integration.prepare.ts` omits `mode`, so `useKeyrack` takes `lenient` and forces `strict` only for aws consumers. the acceptance prepare overrides that design for every repo\n3. minor: the acceptance env template carries service-repo prose (`src/utils/environment`, twilio signature) into library repos\n\n## .the shape of the fix\n\n1. add `jest.acceptance.env.ts.declapract.ts` with `FileCheckType.CONTAINS`, as the unit env has (and the same for `jest.integration.env.ts` if it lacks one)\n2. drop `mode: 'strict'` from `jest.acceptance.prepare.ts`; update the pin at line 124 to assert the aws-forced strict path instead\n3. phrase the env comment for any consumer, or narrow it by `context.projectPractices`\n\nclamp: a fixture repo with a custom import in `jest.acceptance.env.ts` keeps it after apply; a non-aws fixture with an absent role key in `env.test` runs its acceptance suite.\n\n## .why it is not done in this round\n\nthe fix lives in another repo; this route repairs only simple-in-memory-cache.",
+  "status": null,
+  "via": "gh.issues",
+  "auth": "as-human",
+  "idem": null,
+  "heldSeq": 4,
+  "recordStatus": "DELIVERED",
+  "reason": null,
+  "deliveredExid": "1007"
+}
